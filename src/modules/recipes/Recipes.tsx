@@ -2,26 +2,21 @@ import styles from './Recipes.module.scss';
 import { Container, Card } from '@ui';
 import axios from 'axios';
 import { useEffect, useState } from 'react';
+import type { RecipeProps, Meals } from '../types';
 
-type Recipe = {
-  idMeal: string
-  strMeal: string
-  strMealThumb: string
-}
-
-export const Recipes = () => {
-  const [recipes, setRecipes] =  useState<Recipe[]>([]);
+export const Recipes = ({ query }: RecipeProps) => {
+  const [recipes, setRecipes] = useState<Meals[]>([]);
 
   useEffect(() => {
     const fetchRecipes = async () => {
       const res = await axios.get(
-        'https://www.themealdb.com/api/json/v1/1/search.php?s=cake',
+        `https://www.themealdb.com/api/json/v1/1/search.php?s=${query}`,
       );
 
-      setRecipes(res.data.meals);
+      setRecipes(res.data.meals || []);
     };
     fetchRecipes();
-  }, []);
+  }, [query]);
 
   return (
     <Container variant='section'>

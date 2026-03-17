@@ -1,63 +1,94 @@
 import styles from './Search.module.scss';
 import { Container } from '@ui/container/Container';
 import { Search } from 'lucide-react';
-import { useState } from 'react';
+import axios from 'axios';
+import { useState, useEffect, useRef } from 'react';
+import type { SearchProps,Meals } from '../types';
 
-export const SearchSection = () => {
-  const [value, setValue] = useState('');
+export const SearchSection = ({
+  value,
+  setValue,
+  onSearch,
+}: SearchProps) => {
   const [isOpen, setOpen] = useState(false);
+  const [suggestions, setSuggestions] = useState<string[]>([]);
+  const [isSelected, setIsSelected] = useState(false); // 🔥 фикс бага
+  const wrapperRef = useRef<HTMLDivElement>(null);
 
-  const recipes = [
-    'Chocolate Brownie',
-    'New York Cheesecake',
-    'Honey Cake',
-    'Strawberry Tart',
-    'Banana Pancakes',
-    'Vanilla Cupcakes',
-    'Tiramisu',
-    'Lemon Cake',
-    'Pasta Carbonara',
-    'Chicken in Cream Sauce',
-    'Homemade Lasagna',
-    'Beef Steak with Potatoes',
-    'Vegetable Stew',
-    'Rice with Chicken and Vegetables',
-    'Buckwheat with Mushrooms',
-    'Caesar Salad',
-    'Greek Salad',
-    'Tuna Salad',
-    'Avocado Egg Salad',
-    'Shrimp Salad',
-    'Cheese Omelette',
-    'Avocado Toast',
-    'Oatmeal with Berries',
-    'Cottage Cheese Pancakes',
-    'Fried Eggs with Bacon',
-    'Strawberry Smoothie',
-    'Banana Milkshake',
-    'Mint Lemonade',
-    'Hot Chocolate',
-    'Cappuccino',
-  ];
+  useEffect(() => {
+    let isActive = true;
 
-  const handleValue = function (e: React.ChangeEvent<HTMLInputElement>) {
+    const timeout = setTimeout(() => {
+      if (!value.trim() || isSelected) {
+        setSuggestions([]);
+        setOpen(false);
+        return;
+      }
+
+      const fetchSuggestions = async () => {
+        const res = await axios.get(
+          `https://www.themealdb.com/api/json/v1/1/search.php?s=${value}`
+        );
+
+        if (!isActive) return;
+
+        const meals = res.data.meals || [];
+        const names = meals.map((meal: Meals) => meal.strMeal);
+
+        setSuggestions(names.slice(0, 5));
+        setOpen(true);
+      };
+
+      fetchSuggestions();
+    }, 400);
+
+    return () => {
+      isActive = false;
+      clearTimeout(timeout);
+    };
+  }, [value, isSelected]);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (
+        wrapperRef.current &&
+        !wrapperRef.current.contains(e.target as Node)
+      ) {
+        setOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
+
+  const handleValue = (e: React.ChangeEvent<HTMLInputElement>) => {
     setValue(e.target.value);
-    setOpen(e.target.value.length > 0);
+    setIsSelected(false); 
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter' && value.trim()) {
+      onSearch(value);
+      setOpen(false);
+      setIsSelected(true); // 🔥 фикс
+    }
   };
 
   const handleSelect = (recipe: string) => {
     setValue(recipe);
+    onSearch(recipe);
     setOpen(false);
+    setIsSelected(true); 
   };
-
-  const filteredRecipes = recipes.filter((recipe) =>
-    recipe.toLowerCase().includes(value.toLowerCase()),
-  );
 
   return (
     <Container variant='section'>
       <section className={styles.search}>
-        <div className={styles.searchDiv}>
+        <div className={styles.searchDiv} ref={wrapperRef}>
           <div className={styles.search__container}>
             <Search size={20} className={styles.searchIcon} />
             <input
@@ -66,13 +97,14 @@ export const SearchSection = () => {
               value={value}
               className={styles.searchInput}
               onChange={handleValue}
+              onKeyDown={handleKeyDown}
             />
           </div>
 
-          {isOpen && value && filteredRecipes.length > 0 && (
+          {isOpen && suggestions.length > 0 && (
             <div className={styles.dropdown__container}>
               <ul>
-                {filteredRecipes.map((recipe) => (
+                {suggestions.map((recipe) => (
                   <li
                     className={styles.list}
                     key={recipe}

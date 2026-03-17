@@ -1,60 +1,61 @@
-.search{
-    display: flex;
-    width: 100%;
-    justify-content: center;
-    z-index: 20;
+.search {
+  display: flex;
+  width: 100%;
+  justify-content: center;
+  z-index: 20;
 }
 
-.searchDiv{
-    // border: 2px solid red;
-    display: flex;
-    width: 100%;        
-    flex-direction: column;
-    max-width: 768px;  
+.searchDiv {
+  display: flex;
+  position: relative;
+  width: 100%;
+  flex-direction: column;
+  max-width: 768px;
 }
 
-.search__container{
-    display: flex;
-    position: relative;
-    align-items: center;
-    width: 100%;    
+.search__container {
+  display: flex;
+  position: relative;
+  align-items: center;
+  width: 100%;
 }
-.searchIcon{
-    position: absolute;
-    left: 20px;
-}
-
-.searchInput{
-    width: 100%;
-    padding: 20px 24px 20px 56px;
-    border-radius: 16px;
-    border: 1px solid oklch(92.2% 0 0) ;
-
-    &::placeholder{
-        color: oklch(92.2% 0 0);
-    }
+.searchIcon {
+  position: absolute;
+  left: 20px;
 }
 
-.dropdown__container{
-    box-sizing: border-box;
-    padding:20px 24px 20px 0;
-    width: 100%;
-    max-height: 300px;
-    border-bottom: 1px solid oklch(92.2% 0 0) ;
-    border-left: 1px solid oklch(92.2% 0 0) ;
-    border-right: 1px solid oklch(92.2% 0 0) ;
-    overflow-y: auto;    
-    border-radius: 10px;
+.searchInput {
+  width: 100%;
+  padding: 20px 24px 20px 56px;
+  border-radius: 16px;
+  border: 1px solid oklch(92.2% 0 0);
+
+  &::placeholder {
+    color: oklch(92.2% 0 0);
+  }
 }
 
-.dropdown__container ul{
-    list-style: none;
+.dropdown__container {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 100%;
+  background: white;
+  max-height: 250px;
+  overflow-y: auto;
+  z-index: 1000;
+  border-radius: 8px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
 }
 
-.list{
-    padding: 10px 20px 10px 56px;
+.dropdown__container ul {
+  list-style: none;
+}
 
-    &:hover{
-        background-color:var(--color-surface) ;
-    }
+.list {
+  padding: 10px 20px 10px 56px;
+
+  &:hover {
+    background-color: var(--color-surface);
+  }
 }
